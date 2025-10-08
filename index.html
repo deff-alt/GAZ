@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WellTracker - Учёт скважин</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- Header -->
+<header class="header">
+    <div class="container">
+        <div class="header-content">
+            <h1 class="logo">WellTracker</h1>
+            <nav class="nav">
+                <ul class="nav-list">
+                    <li><a href="#dashboard" class="nav-link active">Дашборд</a></li>
+                    <li><a href="#wells" class="nav-link">Скважины</a></li>
+                    <li><a href="#localities" class="nav-link">Месторождения</a></li>
+                    <li><a href="#inspections" class="nav-link">Экспертизы</a></li>
+                    <li><a href="#repairs" class="nav-link">Ремонты</a></li>
+                    <li><a href="#production" class="nav-link">Добыча</a></li>
+                    <li><a href="#reports" class="nav-link">Отчёты</a></li>
+                </ul>
+            </nav>
+            <div class="user-menu">
+                <span class="username">Инженер Петров</span>
+                <button class="btn btn-secondary">Выйти</button>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- Main Content -->
+<main class="main">
+    <div class="container">
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="section active">
+            <!-- Содержимое дашборда из предыдущего кода -->
+            <div class="section-header">
+                <h2>Дашборд</h2>
+                <div class="filters">
+                    <select id="localityFilter" class="filter-select">
+                        <option value="">Все месторождения</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="totalWells">0</div>
+                    <div class="stat-label">Всего скважин</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="activeWells">0</div>
+                    <div class="stat-label">В работе</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="pendingInspections">0</div>
+                    <div class="stat-label">Требуют экспертизы</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="plannedRepairs">0</div>
+                    <div class="stat-label">Запланирован КР</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3>Список скважин</h3>
+                    <button class="btn btn-primary" onclick="showModal('addWellModal')">
+                        Добавить скважину
+                    </button>
+                </div>
+                <div class="table-container">
+                    <table id="wellsTable" class="data-table">
+                        <thead>
+                        <tr>
+                            <th>№ Скважины</th>
+                            <th>Тип</th>
+                            <th>Месторождение</th>
+                            <th>Дебит (м³/сут)</th>
+                            <th>Статус</th>
+                            <th>Действия</th>
+                        </tr>
+                        </thead>
+                        <tbody id="wellsTableBody">
+                        <!-- Данные будут загружены через JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Wells Management Section -->
+        <section id="wells" class="section">
+            <div class="section-header">
+                <h2>Управление скважинами</h2>
+                <div class="section-actions">
+                    <button class="btn btn-primary" onclick="showModal('addWellModal')">
+                        Добавить скважину
+                    </button>
+                    <button class="btn btn-secondary" onclick="exportWellsData()">
+                        Экспорт в Excel
+                    </button>
+                </div>
+            </div>
+
+            <div class="filters-row">
+                <div class="filter-group">
+                    <label>Тип скважины:</label>
+                    <select id="wellTypeFilter" class="filter-select">
+                        <option value="">Все типы</option>
+                        <option value="добывающая">Добывающая</option>
+                        <option value="нагнетательная">Нагнетательная</option>
+                        <option value="разведочная">Разведочная</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Месторождение:</label>
+                    <select id="wellLocalityFilter" class="filter-select">
+                        <option value="">Все месторождения</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Статус:</label>
+                    <select id="wellStatusFilter" class="filter-select">
+                        <option value="">Все статусы</option>
+                        <option value="active">В работе</option>
+                        <option value="repair">В ремонте</option>
+                        <option value="stopped">Остановлена</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="table-container">
+                    <table id="wellsManagementTable" class="data-table">
+                        <thead>
+                        <tr>
+                            <th>№ Скважины</th>
+                            <th>Тип</th>
+                            <th>Месторождение</th>
+                            <th>Глубина (м)</th>
+                            <th>Давление (МПа)</th>
+                            <th>Температура (°C)</th>
+                            <th>Статус</th>
+                            <th>Действия</th>
+                        </tr>
+                        </thead>
+                        <tbody id="wellsManagementTableBody">
+                        <!-- Данные будут загружены через JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Localities Section -->
+        <section id="localities" class="section">
+            <div class="section-header">
+                <h2>Управление месторождениями</h2>
+                <button class="btn btn-primary" onclick="showModal('addLocalityModal')">
+                    Добавить месторождение
+                </button>
+            </div>
+
+            <div class="card">
+                <div class="table-container">
+                    <table id="localitiesTable" class="data-table">
+                        <thead>
+                        <tr>
+                            <th>Название</th>
+                            <th>Регион</th>
+                            <th>Кол-во скважин</th>
+                            <th>Добывающие</th>
+                            <th>Нагнетательные</th>
+                            <th>Разведочные</th>
+                            <th>Действия</th>
+                        </tr>
+                        </thead>
+                        <tbody id="localitiesTableBody">
+                        <!-- Данные будут загружены через JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Inspections Section -->
+        <section id="inspections" class="section">
+            <div class="section-header">
+                <h2>Экспертизы оборудования</h2>
+                <div class="section-actions">
+                    <button class="btn btn-primary" onclick="showModal('addKgInspectionModal')">
+                        Добавить экспертизу КГ
+                    </button>
+                    <button class="btn btn-primary" onclick="showModal('addFaInspectionModal')">
+                        Добавить экспертизу ФА
+                    </button>
+                </div>
+            </div>
+
+            <div class="tabs">
+                <button class="tab-btn active" onclick="openInspectionTab('kg')">Экспертизы КГ</button>
+                <button class="tab-btn" onclick="openInspectionTab('fa')">Экспертизы ФА</button>
+            </div>
+
+            <div class="tab-content">
+                <div id="kg-tab" class="tab-pane active">
+                    <div class="card">
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                <tr>
+                                    <th>Скважина</th>
+                                    <th>Дата проведения</th>
+                                    <th>Организация</th>
+                                    <th>Дата окончания</th>
+                                    <th>Заключение</th>
+                                    <th>Статус</th>
+                                    <th>Действия</th>
+                                </tr>
+                                </thead>
+                                <tbody id="kgInspectionsTableBody">
+                                <!-- Данные будут загружены через JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="fa-tab" class="tab-pane">
+                    <div class="card">
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                <tr>
+                                    <th>Скважина</th>
+                                    <th>Дата проведения</th>
+                                    <th>Организация</th>
+                                    <th>Дата окончания</th>
+                                    <th>Заключение</th>
+                                    <th>Статус</th>
+                                    <th>Действия</th>
+                                </tr>
+                                </thead>
+                                <tbody id="faInspectionsTableBody">
+                                <!-- Данные будут загружены через JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Repairs Section -->
+        <section id="repairs" class="section">
+            <div class="section-header">
+                <h2>Капитальные ремонты</h2>
+                <button class="btn btn-primary" onclick="showModal('addRepairModal')">
+                    Добавить КР
+                </button>
+            </div>
+
+            <div class="filters-row">
+                <div class="filter-group">
+                    <label>Статус:</label>
+                    <select id="repairStatusFilter" class="filter-select">
+                        <option value="">Все статусы</option>
+                        <option value="planned">Запланирован</option>
+                        <option value="in_progress">В работе</option>
+                        <option value="completed">Завершён</option>
+                        <option value="cancelled">Отменён</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Период:</label>
+                    <input type="month" id="repairPeriodFilter" class="filter-select">
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="table-container">
+                    <table id="repairsTable" class="data-table">
+                        <thead>
+                        <tr>
+                            <th>Скважина</th>
+                            <th>Вид работы</th>
+                            <th>План дата начала</th>
+                            <th>План дата окончания</th>
+                            <th>Факт дата начала</th>
+                            <th>Факт дата окончания</th>
+                            <th>Статус</th>
+                            <th>Действия</th>
+                        </tr>
+                        </thead>
+                        <tbody id="repairsTableBody">
+                        <!-- Данные будут загружены через JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>График ремонтов</h3>
+                <div id="repairsTimeline" class="timeline">
+                    <!-- Timeline будет генерироваться через JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Production Section -->
+        <section id="production" class="section">
+            <div class="section-header">
+                <h2>Учёт добычи</h2>
+                <button class="btn btn-primary" onclick="showModal('addProductionModal')">
+                    Добавить замер
+                </button>
+            </div>
+
+            <div class="filters-row">
+                <div class="filter-group">
+                    <label>Скважина:</label>
+                    <select id="productionWellFilter" class="filter-select">
+                        <option value="">Все скважины</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Период:</label>
+                    <select id="productionPeriodFilter" class="filter-select">
+                        <option value="day">За день</option>
+                        <option value="week">За неделю</option>
+                        <option value="month">За месяц</option>
+                        <option value="quarter">За квартал</option>
+                        <option value="year">За год</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Дата с:</label>
+                    <input type="date" id="productionDateFrom" class="filter-select">
+                </div>
+                <div class="filter-group">
+                    <label>по:</label>
+                    <input type="date" id="productionDateTo" class="filter-select">
+                </div>
+            </div>
+
+            <div class="charts-row">
+                <div class="chart-card">
+                    <h4>Динамика дебитов</h4>
+                    <div id="productionChart" class="chart-container">
+                        <!-- График будет генерироваться через JS -->
+                    </div>
+                </div>
+                <div class="chart-card">
+                    <h4>Распределение по типам</h4>
+                    <div id="productionPieChart" class="chart-container">
+                        <!-- Круговая диаграмма будет генерироваться через JS -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="table-container">
+                    <table id="productionTable" class="data-table">
+                        <thead>
+                        <tr>
+                            <th>Дата</th>
+                            <th>Скважина</th>
+                            <th>Дебит суточный (м³/сут)</th>
+                            <th>Дебит месячный (м³/мес)</th>
+                            <th>Дебит квартальный (м³/кв)</th>
+                            <th>Дебит годовой (м³/год)</th>
+                            <th>Действия</th>
+                        </tr>
+                        </thead>
+                        <tbody id="productionTableBody">
+                        <!-- Данные будут загружены через JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Reports Section -->
+        <section id="reports" class="section">
+            <div class="section-header">
+                <h2>Отчёты и аналитика</h2>
+                <div class="section-actions">
+                    <button class="btn btn-primary" onclick="generateComprehensiveReport()">
+                        Сформировать сводный отчёт
+                    </button>
+                </div>
+            </div>
+
+            <div class="reports-grid">
+                <div class="report-card" onclick="generateReport('technical')">
+                    <div class="report-icon">📊</div>
+                    <h3>Технические паспорта</h3>
+                    <p>Полные технические характеристики всех скважин</p>
+                    <div class="report-actions">
+                        <button class="btn btn-sm" onclick="event.stopPropagation(); previewReport('technical')">Просмотр</button>
+                        <button class="btn btn-sm btn-secondary" onclick="event.stopPropagation(); exportReport('technical')">PDF</button>
+                    </div>
+                </div>
+
+                <div class="report-card" onclick="generateReport('production')">
+                    <div class="report-icon">🛢️</div>
+                    <h3>Добыча за период</h3>
+                    <p>Статистика дебитов и объёмов добычи</p>
+                    <div class="report-actions">
+                        <button class="btn btn-sm" onclick="event.stopPropagation(); previewReport('production')">Просмотр</button>
+                        <button class="btn btn-sm btn-secondary" onclick="event.stopPropagation(); exportReport('production')">Excel</button>
+                    </div>
+                </div>
+
+                <div class="report-card" onclick="generateReport('inspections')">
+                    <div class="report-icon">🔍</div>
+                    <h3>Экспертизы оборудования</h3>
+                    <p>Отчёт по проведённым экспертизам КГ и ФА</p>
+                    <div class="report-actions">
+                        <button class="btn btn-sm" onclick="event.stopPropagation(); previewReport('inspections')">Просмотр</button>
+                        <button class="btn btn-sm btn-secondary" onclick="event.stopPropagation(); exportReport('inspections')">PDF</button>
+                    </div>
+                </div>
+
+                <div class="report-card" onclick="generateReport('repairs')">
+                    <div class="report-icon">🔧</div>
+                    <h3>Капитальные ремонты</h3>
+                    <p>План и выполнение ремонтных работ</p>
+                    <div class="report-actions">
+                        <button class="btn btn-sm" onclick="event.stopPropagation(); previewReport('repairs')">Просмотр</button>
+                        <button class="btn btn-sm btn-secondary" onclick="event.stopPropagation(); exportReport('repairs')">Excel</button>
+                    </div>
+                </div>
+
+                <div class="report-card" onclick="generateReport('economics')">
+                    <div class="report-icon">💰</div>
+                    <h3>Экономические показатели</h3>
+                    <p>Анализ эффективности работы скважин</p>
+                    <div class="report-actions">
+                        <button class="btn btn-sm" onclick="event.stopPropagation(); previewReport('economics')">Просмотр</button>
+                        <button class="btn btn-sm btn-secondary" onclick="event.stopPropagation(); exportReport('economics')">PDF</button>
+                    </div>
+                </div>
+
+                <div class="report-card" onclick="generateReport('safety')">
+                    <div class="report-icon">⚠️</div>
+                    <h3>Отчёт по безопасности</h3>
+                    <p>Контроль соблюдения нормативов</p>
+                    <div class="report-actions">
+                        <button class="btn btn-sm" onclick="event.stopPropagation(); previewReport('safety')">Просмотр</button>
+                        <button class="btn btn-sm btn-secondary" onclick="event.stopPropagation(); exportReport('safety')">PDF</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Preview Area -->
+            <div id="reportPreview" class="card" style="display: none;">
+                <div class="card-header">
+                    <h3>Предпросмотр отчёта</h3>
+                    <button class="btn btn-secondary" onclick="closeReportPreview()">Закрыть</button>
+                </div>
+                <div id="reportPreviewContent" class="report-preview-content">
+                    <!-- Содержимое отчёта будет генерироваться через JS -->
+                </div>
+            </div>
+        </section>
+    </div>
+</main>
+
+<!-- Модальные окна (добавляем новые) -->
+<!-- Modal для добавления экспертизы КГ -->
+<div id="addKgInspectionModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Добавить экспертизу КГ</h3>
+            <span class="close" onclick="closeModal('addKgInspectionModal')">&times;</span>
+        </div>
+        <form id="addKgInspectionForm" class="modal-form">
+            <div class="form-group">
+                <label for="kgWell">Скважина *</label>
+                <select id="kgWell" name="wellId" required>
+                    <option value="">Выберите скважину</option>
+                </select>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="kgStartDate">Дата проведения *</label>
+                    <input type="date" id="kgStartDate" name="startDate" required>
+                </div>
+                <div class="form-group">
+                    <label for="kgEndDate">Дата окончания</label>
+                    <input type="date" id="kgEndDate" name="endDate">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="kgOrganization">Организация-исполнитель *</label>
+                <input type="text" id="kgOrganization" name="organization" required>
+            </div>
+            <div class="form-group">
+                <label for="kgConclusion">Заключение</label>
+                <textarea id="kgConclusion" name="conclusion" rows="3"></textarea>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('addKgInspectionModal')">Отмена</button>
+                <button type="submit" class="btn btn-primary">Сохранить</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal для добавления капитального ремонта -->
+<div id="addRepairModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Добавить капитальный ремонт</h3>
+            <span class="close" onclick="closeModal('addRepairModal')">&times;</span>
+        </div>
+        <form id="addRepairForm" class="modal-form">
+            <div class="form-group">
+                <label for="repairWell">Скважина *</label>
+                <select id="repairWell" name="wellId" required>
+                    <option value="">Выберите скважину</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="repairType">Вид работы *</label>
+                <input type="text" id="repairType" name="workType" required>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="repairPlanStart">План дата начала *</label>
+                    <input type="date" id="repairPlanStart" name="plannedStartDate" required>
+                </div>
+                <div class="form-group">
+                    <label for="repairPlanEnd">План дата окончания *</label>
+                    <input type="date" id="repairPlanEnd" name="plannedEndDate" required>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="repairStatus">Статус *</label>
+                <select id="repairStatus" name="status" required>
+                    <option value="planned">Запланирован</option>
+                    <option value="in_progress">В работе</option>
+                    <option value="completed">Завершён</option>
+                </select>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" onclick="closeModal('addRepairModal')">Отмена</button>
+                <button type="submit" class="btn btn-primary">Сохранить</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Добавьте остальные модальные окна по аналогии -->
+
+<script src="index.js"></script>
+</body>
+</html>
